@@ -17,6 +17,29 @@ BASE="$(dirname "$PWD")"                 # hub = parent of CWD
 PROOT="$HOME/.claude/projects"
 enc() { echo "$1" | sed 's|[/_]|-|g'; }  # project abs path -> ~/.claude/projects encoding
 
+# --- auth preflight ---------------------------------------------------------
+# gh and git authenticate SEPARATELY. `gh auth login` stores an OAuth token that
+# only gh itself uses; plain `git clone https://...` never sees it unless gh is
+# registered as git's credential helper. Without that registration git falls back
+# to asking "Username for 'https://github.com':" — the fresh-machine symptom this
+# block exists to prevent. `gh auth setup-git` writes the helper into ~/.gitconfig.
+if ! command -v gh >/dev/null 2>&1; then
+  echo "ERROR: gh CLI not installed. See https://cli.github.com, then: gh auth login" >&2
+  exit 1
+fi
+if ! gh auth status >/dev/null 2>&1; then
+  echo "ERROR: gh is not authenticated. Run: gh auth login" >&2
+  exit 1
+fi
+if ! git config --get-all 'credential.https://github.com.helper' 2>/dev/null \
+     | grep -q 'gh auth git-credential'; then
+  echo "Registering gh as git's credential helper (one-time): gh auth setup-git"
+  gh auth setup-git
+fi
+# Belt and braces: if a credential still can't be resolved, fail loudly instead of
+# hanging on an interactive prompt inside a loop.
+GIT_TERMINAL_PROMPT=0; export GIT_TERMINAL_PROMPT
+
 # local_dir | clone_url | default_branch (branch is informational; clone takes the remote default)
 PROJECTS="
 vaippu|https://github.com/kaundinyalabs/vaippu.git|master

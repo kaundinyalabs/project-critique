@@ -13,6 +13,22 @@ BASE="$(dirname "$PWD")"          # one level above CWD = the hub folder
 PROOT="$HOME/.claude/projects"
 enc() { echo "$1" | sed 's|[/_]|-|g'; }
 
+# --- auth preflight (see github_checkout.sh for the full explanation) --------
+# gh's token is invisible to plain `git pull` unless gh is registered as git's
+# credential helper. Without it `git pull` BLOCKS on a username prompt rather
+# than erroring, which would hang this loop indefinitely.
+if ! git config --get-all 'credential.https://github.com.helper' 2>/dev/null \
+     | grep -q 'gh auth git-credential'; then
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    echo "Registering gh as git's credential helper (one-time): gh auth setup-git"
+    gh auth setup-git
+  else
+    echo "WARNING: no GitHub credential helper and gh is unavailable/unauthenticated." >&2
+    echo "         Fetches of private repos will be reported as ERROR. Run: gh auth login" >&2
+  fi
+fi
+GIT_TERMINAL_PROMPT=0; export GIT_TERMINAL_PROMPT
+
 PROJECT_DIRS="vaippu MarketingTools kaundinyalabs-package"
 # memory dirs that are git-backed (pullable). vaippu + kaundinyalabs-package memory are
 # LOCAL-only (no remote) so they are intentionally NOT listed here.
@@ -31,10 +47,27 @@ upd() {  # $1 = repo dir, $2 = label
   merge=$(git -C "$d" config --get "branch.$br.merge")
   if [ -n "$remote" ] && [ -n "$merge" ] && \
      ! git -C "$d" rev-parse --verify -q "refs/remotes/$remote/${merge#refs/heads/}" >/dev/null 2>&1; then
-    if git -C "$d" merge-base --is-ancestor HEAD "$remote/main" 2>/dev/null; then
-      printf '  MERGED     %s (%s) — upstream deleted on remote; switch to main: git -C %s checkout main\n' "$label" "$br" "$d"
+    # Don't assume 'main': vaippu's default is 'master'. Prefer refs/remotes/<remote>/HEAD,
+    # but these clones don't have it set, so fall back to whichever of main/master the
+    # remote actually has. (`git remote set-head -a origin` would populate HEAD permanently.)
+    def=$(git -C "$d" symbolic-ref -q --short "refs/remotes/$remote/HEAD" 2>/dev/null)
+    def=${def#"$remote/"}
+    if [ -z "$def" ]; then
+      for cand in main master; do
+        if git -C "$d" rev-parse --verify -q "refs/remotes/$remote/$cand" >/dev/null 2>&1; then
+          def="$cand"; break
+        fi
+      done
+    fi
+    if [ -z "$def" ]; then
+      printf '  ORPHANED   %s (%s) — upstream deleted on remote, no %s/main or %s/master to compare against\n' \
+        "$label" "$br" "$remote" "$remote"
+      return
+    fi
+    if git -C "$d" merge-base --is-ancestor HEAD "$remote/$def" 2>/dev/null; then
+      printf '  MERGED     %s (%s) — upstream deleted on remote; switch back: git -C %s checkout %s\n' "$label" "$br" "$d" "$def"
     else
-      printf '  ORPHANED   %s (%s) — upstream deleted on remote, NOT in %s/main\n' "$label" "$br" "$remote"
+      printf '  ORPHANED   %s (%s) — upstream deleted on remote, NOT in %s/%s\n' "$label" "$br" "$remote" "$def"
     fi
     return
   fi
