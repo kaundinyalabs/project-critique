@@ -63,8 +63,8 @@ done
 #   Claude has a place to write. They are NOT synced across machines.
 MEM="
 MarketingTools|https://github.com/wegofwd2020-hub/MarketingTools-memory.git|_claude-memory-MarketingTools
-vaippu|LOCAL|_claude-memory-vaippu
-kaundinyalabs-package|LOCAL|_claude-memory-kaundinyalabs-package
+vaippu|https://github.com/wegofwd2020-hub/vaippu-memory.git|_claude-memory-vaippu
+kaundinyalabs-package|https://github.com/wegofwd2020-hub/kaundinyalabs-package-memory.git|_claude-memory-kaundinyalabs-package
 "
 
 echo "Memory repos:"

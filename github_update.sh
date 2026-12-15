@@ -30,9 +30,8 @@ fi
 GIT_TERMINAL_PROMPT=0; export GIT_TERMINAL_PROMPT
 
 PROJECT_DIRS="vaippu MarketingTools kaundinyalabs-package"
-# memory dirs that are git-backed (pullable). vaippu + kaundinyalabs-package memory are
-# LOCAL-only (no remote) so they are intentionally NOT listed here.
-MEM_PROJECTS="MarketingTools"
+# memory dirs that are git-backed (pullable).
+MEM_PROJECTS="MarketingTools vaippu kaundinyalabs-package"
 
 upd() {  # $1 = repo dir, $2 = label
   d="$1"; label="$2"

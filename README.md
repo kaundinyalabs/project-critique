@@ -43,9 +43,5 @@ Both facts are encoded in the scripts. Tracked for cleanup in the WeGoFwd memory
 | project | memory | synced? |
 |---|---|---|
 | `MarketingTools` | `wegofwd2020-hub/MarketingTools-memory` | ✅ git-backed — cloned + pulled |
-| `vaippu` | local-only | ❌ dir + symlink created, **not** synced across machines |
-| `kaundinyalabs-package` | local-only | ❌ dir + symlink created, **not** synced |
-
-Local-only memories exist only on the origin machine. To sync vaippu/package memory across
-machines, first create a `*-memory` GitHub repo and push, then move it to the git-backed row
-in `github_checkout.sh` (URL) and add it to `MEM_PROJECTS` in `github_update.sh`.
+| `vaippu` | `wegofwd2020-hub/vaippu-memory` | ✅ git-backed — cloned + pulled |
+| `kaundinyalabs-package` | `wegofwd2020-hub/kaundinyalabs-package-memory` | ✅ git-backed — cloned + pulled |
