@@ -33,4 +33,3 @@ Nothing checks that these agree.
 ## Open items
 
 - The website repo sits under the WeGoFwd org while the rest are under kaundinyalabs. Tracked for cleanup in the WeGoFwd memory note `kaundinya-wegofwd-boundary`.
-- `vaippu` and `kaundinyalabs-package` memory are local-only and need a `*-memory` GitHub repo before they can sync (see README.md).
